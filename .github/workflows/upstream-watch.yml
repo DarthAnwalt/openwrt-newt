@@ -2,38 +2,74 @@ name: Watch upstream Newt
 
 on:
   schedule:
-    - cron: "23 7 * * 1"
+    - cron: "23 7 * * *"
   workflow_dispatch:
 
+concurrency:
+  group: newt-upstream-watch
+  cancel-in-progress: false
+
 permissions:
-  contents: read
-  issues: write
+  contents: write
+  pull-requests: write
+  actions: write
 
 jobs:
   check:
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Open an issue for a new upstream release
+      - name: Prepare update PR and run CI
         env:
           GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
+          set -euo pipefail
           source versions.env
-          latest="$(gh api repos/fosrl/newt/releases/latest --jq '.tag_name | ltrimstr("v")')"
-          test -n "$latest"
+          latest="$(gh api repos/fosrl/newt/releases/latest --jq '.tag_name')"
+          [[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           if test "$latest" = "$NEWT_VERSION"; then
             echo "Already tracking Newt $latest."
             exit 0
           fi
-          title="New upstream Newt release: $latest"
-          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json title --jq 'length')"
-          if test "$existing" -gt 0; then
-            echo "An update issue already exists."
+
+          branch="update/newt-$latest"
+          existing="$(gh pr list --state all --head "$branch" --json url --jq '.[0].url // empty')"
+          if [[ -n "$existing" ]]; then
+            echo "An update PR already exists: $existing"
             exit 0
           fi
-          gh issue create \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "$title" \
-            --body "Newt $latest is available. Update PKG_VERSION and versions.env, recompute the codeload SHA256, review release notes and license changes, build in the pinned SDK, and test on a router before tagging a release. This workflow intentionally does not publish updates automatically."
+
+          # Reuse a branch left behind if PR creation fails. Never force-push
+          # over a maintainer's fixes for an upstream update.
+          if [[ -n "$(git ls-remote --heads origin "refs/heads/$branch")" ]]; then
+            git fetch --no-tags origin "$branch"
+            git switch -c "$branch" FETCH_HEAD
+          else
+            bash scripts/bump-newt.sh "$latest"
+            ./scripts/validate.sh
+            git switch -c "$branch"
+            git -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -m "Update Newt to $latest" -- \
+                  versions.env package/pangolin-newt/Makefile luci-app-pangolin-newt/Makefile
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+
+          body="$RUNNER_TEMP/newt-update.md"
+          cat >"$body" <<EOF
+          Updates Newt and its LuCI package to $latest-r1 and records the SHA-256 of the tag archive.
+
+          - [Upstream release](https://github.com/fosrl/newt/releases/tag/$latest)
+          - [Changes since $NEWT_VERSION](https://github.com/fosrl/newt/compare/$NEWT_VERSION...$latest)
+
+          Review the upstream changes and the CI results for both SDKs. Test the tunnel on a router before tagging a release.
+          EOF
+          # A workflow_dispatch event runs with the repository token, including
+          # when GitHub holds the automatically opened PR's checks for approval.
+          gh workflow run ci.yml --ref "$branch"
+          gh pr create --draft --base "$BASE_BRANCH" --head "$branch" \
+            --title "Update Newt to $latest" --body-file "$body"
 

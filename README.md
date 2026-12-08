@@ -24,7 +24,7 @@ is not a substitute for a full tunnel/GUI test on a router running 25.12.6.
 | Release SDK | 25.12.5, mediatek/filogic |
 | Compatibility SDK | 25.12.6, mediatek/filogic |
 | Package architecture | aarch64_cortex-a53 |
-| Newt | 1.19.0-r1 |
+| Newt | 1.22.1-r1 |
 | Go compiler / embedded standard library | 1.26.10 (security backport) |
 | luci-app-zt | 0.1.0-r1 |
 | Official OpenWrt ZeroTier on 25.12.5 | 1.16.0-r1 |
@@ -33,23 +33,19 @@ is not a substitute for a full tunnel/GUI test on a router running 25.12.6.
 Exact SDK, feed commits and checksums are recorded in
 [`versions.env`](versions.env). Newt is built from the exact upstream tag
 using the OpenWrt Go build system. Both pinned feeds provide Go 1.26, matching
-Newt 1.19.0's Go 1.26 requirement. Small audited recipe patches update their
+Newt's Go 1.26 requirement. Small audited recipe patches update their
 compiler to checksum-pinned **Go 1.26.10**, so Newt's embedded standard library
 includes the current certificate-validation security fixes. The additional SDK and
 feed pins are in [`sdk/25.12.6.env`](sdk/25.12.6.env).
 
-Upstream now describes Newt as being phased out in favour of the Pangolin CLI.
-This repository continues to package the Newt 1.19 release for
-OpenWrt while tracking that migration path; it does not silently replace an
-existing Newt installation with a different client.
+[Pangolin recommends its CLI for new sites and continues to distribute Newt](https://docs.pangolin.net/manage/sites/install-newt)
+as a standalone site connector. This repository packages standalone Newt for
+OpenWrt with native UCI, procd and LuCI integration.
 
-Newt 1.19.0 adds client identity headers (`Remote-*`) for private HTTP resources
-and fixes stale health-check settings after a new connection payload. The
-identity mapping comes from Pangolin, not from a new local UCI option. The
-CLI/environment configuration is unchanged from 1.18.1, so the existing LuCI
-form remains compatible. Existing exit-node/override-route functionality is
-retained. Upgrading
-does not enable native routing or change OpenWrt network/firewall settings.
+Newt 1.22.1 uses the updated upstream userspace network stack and retains the
+environment variables used by the UCI launcher, including the health-file
+setting. Kubernetes discovery and blueprint options are upstream features
+intended for Kubernetes deployments.
 Starting with 1.18.1-r1, package upgrades explicitly restart a running Newt
 instance so it loads the replacement binary; OpenWrt's default post-install
 `start` action alone can leave the previous executable running under procd.
@@ -145,7 +141,7 @@ The status panel reports:
 - the latest 50 `logread` lines;
 - Start, Stop and Restart controls.
 
-The upstream server version is intentionally not shown: Newt 1.19.0 does not
+The upstream server version is intentionally not shown: Newt does not
 expose a stable local API for it, and parsing log messages would be brittle.
 
 Equivalent UCI setup:
@@ -317,16 +313,20 @@ Enable GitHub Pages with **Source: GitHub Actions**, add the secret, then push a
 tag:
 
 ```sh
-git tag v1.19.0-r1
-git push origin v1.19.0-r1
+git tag v1.22.1-r1
+git push origin v1.22.1-r1
 
 # An independent luci-app-zt release uses its own versioned tag:
 git tag luci-app-zt-v0.1.0-r1
 git push origin luci-app-zt-v0.1.0-r1
 ```
 
-The weekly upstream watcher opens an issue when a newer Newt release appears.
-It never bumps or publishes packages automatically.
+The daily **Watch upstream Newt** workflow prepares a draft PR for the latest
+stable Newt release, updates both APK versions and the source SHA-256, and
+dispatches unsigned CI for both SDKs on the update branch. Enable **Allow GitHub
+Actions to create and approve pull requests** in the repository's Actions
+settings so the built-in repository token can open draft PRs. Publication
+requires an explicit release tag after review and testing.
 
 See [RELEASING.md](docs/RELEASING.md) for the complete release checklist.
 
@@ -402,4 +402,4 @@ it is not legal advice.
 - [OpenWrt APK index implementation](https://github.com/openwrt/openwrt/blob/openwrt-25.12/package/Makefile)
 - [OpenWrt 25.12 ZeroTier package](https://github.com/openwrt/packages/tree/openwrt-25.12/net/zerotier)
 - [OpenWrt ZeroTier guide](https://openwrt.org/docs/guide-user/services/vpn/zerotier)
-- [Newt 1.19.0 source and license](https://github.com/fosrl/newt/tree/1.19.0)
+- [Newt source and license](https://github.com/fosrl/newt)
