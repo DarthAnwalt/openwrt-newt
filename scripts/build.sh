@@ -21,7 +21,9 @@ sdk_parent="$build_root/sdk"
 mkdir -p "$build_root" "$output_dir"
 
 if [[ ! -f "$sdk_archive" ]] || ! echo "$SDK_SHA256  $sdk_archive" | sha256sum -c -; then
-	curl --fail --location --retry 3 --output "$sdk_archive.part" "$SDK_URL"
+	curl --fail --location --silent --show-error --http1.1 \
+		--retry 3 --retry-all-errors --connect-timeout 20 --max-time 600 \
+		--output "$sdk_archive.part" "$SDK_URL"
 	echo "$SDK_SHA256  $sdk_archive.part" | sha256sum -c -
 	mv "$sdk_archive.part" "$sdk_archive"
 fi

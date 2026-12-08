@@ -1,8 +1,13 @@
 # Newt release checklist
 
-1. Review the upstream Newt release notes and license.
-2. Update `PKG_VERSION`, `PKG_RELEASE` and `versions.env`.
-3. Download the exact codeload tag archive and update `PKG_HASH`.
+1. Review the upstream release notes and license using the watcher PR links.
+2. Verify the proposed version and checksum changes in both package Makefiles
+   and `versions.env`. For a manual bump, use
+   `bash scripts/bump-newt.sh <upstream-version>` to download the exact tag
+   archive and update those files.
+3. Check the CI run for the PR's branch and commit. The watcher explicitly
+   dispatches CI because GitHub may hold the default checks on bot-created
+   pull requests for approval. CI uploads unsigned candidate APKs.
 4. Confirm the upstream `go` directive is supported by the pinned OpenWrt
    packages feed.
 5. Rebase and review downstream patches.
@@ -15,7 +20,8 @@
    `logread`.
 10. Confirm `APK_SIGNING_KEY_B64` is configured and GitHub Pages uses GitHub
     Actions as its source.
-11. Tag `v<upstream>-r<release>`. The release workflow signs and verifies the
+11. Merge the reviewed PR and tag `v<upstream>-r<release>` on the tested
+    revision. The release workflow requires a tag and signs and verifies the
     index, deploys Pages and creates a GitHub release.
 12. On a clean router, import the published public key and prove
     `apk add pangolin-newt luci-app-pangolin-newt` succeeds without

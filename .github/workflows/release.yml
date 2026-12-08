@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   source:
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
@@ -53,6 +54,7 @@ jobs:
           retention-days: 14
 
   build:
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
