@@ -3,12 +3,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pangolin-newt
-PKG_VERSION:=1.22.1
+PKG_VERSION:=1.22.2
 PKG_RELEASE:=1
 
 PKG_SOURCE:=newt-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/fosrl/newt/tar.gz/refs/tags/$(PKG_VERSION)?
-PKG_HASH:=da899fbf2f9bb53e93958c3321d268e9e7cd07dfbedf0c72b27607d3bf59dccc
+PKG_HASH:=107361dabb8de6b5ca1220098270198bc087222de869c813b8587ee1ced360c0
 PKG_BUILD_DIR:=$(BUILD_DIR)/newt-$(PKG_VERSION)
 
 PKG_MAINTAINER:=openwrt-newt contributors
