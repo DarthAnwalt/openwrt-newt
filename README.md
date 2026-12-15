@@ -24,7 +24,7 @@ is not a substitute for a full tunnel/GUI test on a router running 25.12.6.
 | Release SDK | 25.12.5, mediatek/filogic |
 | Compatibility SDK | 25.12.6, mediatek/filogic |
 | Package architecture | aarch64_cortex-a53 |
-| Newt | 1.22.1-r1 |
+| Newt | 1.22.2-r1 |
 | Go compiler / embedded standard library | 1.26.10 (security backport) |
 | luci-app-zt | 0.1.0-r1 |
 | Official OpenWrt ZeroTier on 25.12.5 | 1.16.0-r1 |
@@ -42,7 +42,7 @@ feed pins are in [`sdk/25.12.6.env`](sdk/25.12.6.env).
 as a standalone site connector. This repository packages standalone Newt for
 OpenWrt with native UCI, procd and LuCI integration.
 
-Newt 1.22.1 uses the updated upstream userspace network stack and retains the
+Newt 1.22.2 uses the updated upstream userspace network stack and retains the
 environment variables used by the UCI launcher, including the health-file
 setting. Kubernetes discovery and blueprint options are upstream features
 intended for Kubernetes deployments.
@@ -313,8 +313,8 @@ Enable GitHub Pages with **Source: GitHub Actions**, add the secret, then push a
 tag:
 
 ```sh
-git tag v1.22.1-r1
-git push origin v1.22.1-r1
+git tag v1.22.2-r1
+git push origin v1.22.2-r1
 
 # An independent luci-app-zt release uses its own versioned tag:
 git tag luci-app-zt-v0.1.0-r1
